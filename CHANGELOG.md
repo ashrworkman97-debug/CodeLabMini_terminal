@@ -2,6 +2,12 @@
 
 Notable changes to CLM-1 are documented here.
 
+## 1.15.1 — Cross-platform Update Archive Validation
+
+- Reject Windows reserved device names (including names with extensions), invalid Windows filename characters, control characters, and trailing-dot/space aliases in update ZIP paths before extraction.
+- Added regression cases for reserved device files and directories, superscript COM aliases, invalid characters, and trailing-dot/space names.
+- Updated the CLI, Linux/macOS/Windows installer labels, and command reference to 1.15.1.
+
 
 ## 1.15.0 — Transactional Self-Updates
 

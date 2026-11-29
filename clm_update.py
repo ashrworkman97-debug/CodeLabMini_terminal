@@ -26,6 +26,11 @@ MAX_ARCHIVE_BYTES = 20 * 1024 * 1024
 MAX_ARCHIVE_MEMBERS = 512
 MAX_ARCHIVE_UNCOMPRESSED_BYTES = 64 * 1024 * 1024
 ARCHIVE_READ_CHUNK_BYTES = 64 * 1024
+WINDOWS_RESERVED_DEVICE_NAMES = frozenset({
+    "con", "prn", "aux", "nul", "conin$", "conout$",
+})
+WINDOWS_DEVICE_NAME_PATTERN = re.compile(r"^(?:com|lpt)[1-9¹²³]$")
+WINDOWS_INVALID_PATH_CHARACTERS = frozenset('<>:"|?*')
 
 
 def _latest_version(timeout: float = 2.0) -> str | None:
@@ -86,6 +91,22 @@ def _validate_source_tree(source_root: Path) -> None:
         )
 
 
+def _is_unsafe_windows_path_component(component: str) -> bool:
+    """Reject Windows device aliases and names that Windows silently rewrites."""
+    if component.endswith((" ", ".")):
+        return True
+    if any(ord(char) < 32 or char in WINDOWS_INVALID_PATH_CHARACTERS for char in component):
+        return True
+
+    # Windows reserves these device names even when an extension is present.
+    # The superscript digits are also reserved for COM/LPT device aliases.
+    device_name = component.split(".", 1)[0].rstrip(" .").casefold()
+    return (
+        device_name in WINDOWS_RESERVED_DEVICE_NAMES
+        or WINDOWS_DEVICE_NAME_PATTERN.fullmatch(device_name) is not None
+    )
+
+
 def _extract_archive_safely(archive: zipfile.ZipFile, destination: Path) -> None:
     """Extract a ZIP into a temporary directory with path and size limits."""
     members = archive.infolist()
@@ -116,7 +137,8 @@ def _extract_archive_safely(archive: zipfile.ZipFile, destination: Path) -> None
         parts = posix_path.parts
         if (not parts or posix_path.is_absolute() or windows_path.is_absolute()
                 or windows_path.drive or ".." in parts
-                or any(":" in part for part in parts)):
+                or any(":" in part for part in parts)
+                or any(_is_unsafe_windows_path_component(part) for part in parts)):
             raise RuntimeError("Unsafe path found in update archive.")
 
         relative_name = "/".join(parts).casefold()

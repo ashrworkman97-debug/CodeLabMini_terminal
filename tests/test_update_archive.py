@@ -104,6 +104,30 @@ class UpdateArchiveTests(unittest.TestCase):
                     clm_update._extract_archive_safely(archive, Path(directory) / "source")
                 archive.open.assert_not_called()
 
+    def test_rejects_windows_reserved_names_and_invalid_components(self):
+        """Reject Windows device aliases and names with invalid path characters."""
+        unsafe_names = (
+            "source/CON",
+            "source/nul.txt",
+            "source/COM1.log",
+            "source/LPT9",
+            "source/CONIN$",
+            "source/COM¹.txt",
+            "source/CON/file.txt",
+            "source/trailing.",
+            "source/trailing ",
+            "source/invalid<name",
+            "source/invalid|name",
+            "source/control\\x01name",
+        )
+        for filename in unsafe_names:
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
+                archive = Mock()
+                archive.infolist.return_value = [self.fake_member(filename)]
+                with self.assertRaisesRegex(RuntimeError, "Unsafe path"):
+                    clm_update._extract_archive_safely(archive, Path(directory) / "source")
+                archive.open.assert_not_called()
+
     def test_rejects_symbolic_link_entries(self):
         """Never materialize archive symlinks in the temporary source tree."""
         archive = Mock()
