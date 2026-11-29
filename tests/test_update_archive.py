@@ -118,7 +118,7 @@ class UpdateArchiveTests(unittest.TestCase):
             "source/trailing ",
             "source/invalid<name",
             "source/invalid|name",
-            "source/control\\x01name",
+            "source/control" + chr(1) + "name",
         )
         for filename in unsafe_names:
             with self.subTest(filename=filename), tempfile.TemporaryDirectory() as directory:
