@@ -52,6 +52,16 @@ class ReleaseMetadataTests(unittest.TestCase):
         first_line = read_project_file("COMMANDS.txt").splitlines()[0]
         self.assertEqual(first_line, f"CLM-1 v{version} — COMMAND REFERENCE")
 
+    def test_ci_cancels_superseded_runs_for_the_same_pull_request(self):
+        """Avoid running and notifying about obsolete revisions of one pull request."""
+        workflow = read_project_file(".github/workflows/ci.yml")
+        self.assertIn(
+            "concurrency:\\n"
+            "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\\n"
+            "  cancel-in-progress: true\\n",
+            workflow,
+        )
+
     def test_readme_documents_the_ci_python_matrix(self):
         """Keep the documented Python versions aligned with the cross-platform CI matrix."""
         workflow = read_project_file(".github/workflows/ci.yml")

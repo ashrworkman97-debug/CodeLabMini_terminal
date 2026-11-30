@@ -98,6 +98,8 @@ Notable changes to CLM-1 are documented here.
 
 ## Unreleased
 
+- Cancel in-progress CI runs for a pull request when a newer commit arrives, so superseded revisions do not keep consuming runner time.
+
 - Added offline unit tests for the AI macro validator.
 - Added GitHub Actions CI for supported Python versions, Python compilation, installer syntax, and CLI startup.
 - Added secret/configuration exclusions, a security policy, and GitHub issue/PR templates.
