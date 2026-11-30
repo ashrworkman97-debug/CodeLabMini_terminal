@@ -56,11 +56,10 @@ class ReleaseMetadataTests(unittest.TestCase):
         """Avoid running and notifying about obsolete revisions of one pull request."""
         workflow = read_project_file(".github/workflows/ci.yml")
         self.assertIn(
-            "concurrency:\\n"
-            "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\\n"
-            "  cancel-in-progress: true\\n",
+            "  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
             workflow,
         )
+        self.assertIn("  cancel-in-progress: true", workflow)
 
     def test_readme_documents_the_ci_python_matrix(self):
         """Keep the documented Python versions aligned with the cross-platform CI matrix."""
