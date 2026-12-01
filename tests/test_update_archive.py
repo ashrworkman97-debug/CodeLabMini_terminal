@@ -72,6 +72,47 @@ class UpdateArchiveTests(unittest.TestCase):
             self.assertFalse(app_dir.exists())
             self.assertIn("No installed files were changed", output.getvalue())
 
+    def test_refuses_to_downgrade_a_newer_installed_cli(self):
+        """Leave a newer installation untouched when the default branch lags behind."""
+        archive_files = {
+            name: "# test module\n" for name in clm_update.CORE_FILES
+        }
+        archive_files["clm"] = 'APP_VERSION = "1.15.1"\n'
+        archive_data = self.make_archive(archive_files)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            code_dir = root / "bin"
+            code_dir.mkdir()
+            installed_cli = code_dir / "clm"
+            installed_cli.write_text('APP_VERSION = "1.15.2"\n', encoding="utf-8")
+            app_dir = root / "app"
+            config_dir = root / "config"
+            output = io.StringIO()
+
+            with (
+                patch.object(clm_update, "__file__", str(code_dir / "clm_update.py")),
+                patch("clm_update.APP_DIR", app_dir),
+                patch("clm_update.CONFIG_DIR", config_dir),
+                patch(
+                    "clm_update.urllib.request.urlopen",
+                    return_value=io.BytesIO(archive_data),
+                ),
+                patch("clm_update._replace_files_transactionally") as replace_files,
+                contextlib.redirect_stdout(output),
+            ):
+                result = clm_update.install_update()
+
+            self.assertEqual(result, 1)
+            replace_files.assert_not_called()
+            self.assertEqual(
+                installed_cli.read_text(encoding="utf-8"),
+                'APP_VERSION = "1.15.2"\n',
+            )
+            self.assertFalse(app_dir.exists())
+            self.assertIn("Refusing to downgrade CLM-1 from 1.15.2 to 1.15.1", output.getvalue())
+            self.assertIn("No installed files were changed", output.getvalue())
+
     @staticmethod
     def fake_member(filename, file_size=0, mode=0):
         """Create ZIP metadata without allocating a large archive payload."""

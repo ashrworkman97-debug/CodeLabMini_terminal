@@ -2,6 +2,13 @@
 
 Notable changes to CLM-1 are documented here.
 
+## 1.15.2 — Self-Update Downgrade Protection
+
+- Refuse update archives whose CLI version is older than the installed version, preventing a lagging GitHub default branch from silently downgrading a newer installation.
+- Refuse updates when either the installed CLI or downloaded archive has no valid numeric application version, rather than replacing files without downgrade protection.
+- Added an offline regression test proving a downgrade is rejected before any installed files are replaced.
+- Updated the CLI, Linux/macOS/Windows installer labels, and command-reference banner to 1.15.2.
+
 ## 1.15.1 — Cross-platform Update Archive Validation
 
 - Reject Windows reserved device names (including names with extensions), invalid Windows filename characters, control characters, and trailing-dot/space aliases in update ZIP paths before extraction.

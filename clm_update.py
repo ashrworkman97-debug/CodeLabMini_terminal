@@ -50,6 +50,19 @@ def _version_tuple(value: str) -> tuple[int, ...]:
         return (0,)
 
 
+def _read_cli_version(cli_path: Path) -> str | None:
+    """Read a valid numeric APP_VERSION declaration from a CLI entry point."""
+    try:
+        source = Path(cli_path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    match = re.search(r'^APP_VERSION\s*=\s*["\']([^"\']+)["\']', source, re.M)
+    if not match:
+        return None
+    version = match.group(1)
+    return version if re.fullmatch(r"\d+(?:\.\d+)*", version) else None
+
+
 def check_for_update(current_version: str, *, silent: bool = False,
                      force: bool = False) -> bool:
     """Return True when a newer version is available; cache successful checks for 24h."""
@@ -280,6 +293,24 @@ def install_update() -> int:
             source_root = entries[0]
             _validate_source_tree(source_root)
             code_dir = Path(__file__).resolve().parent
+            current_version = _read_cli_version(code_dir / "clm")
+            incoming_version = _read_cli_version(source_root / "clm")
+            if current_version is None:
+                raise RuntimeError(
+                    "Could not determine the installed CLM-1 version; refusing to update "
+                    "without downgrade protection. No installed files were changed."
+                )
+            if incoming_version is None:
+                raise RuntimeError(
+                    "Update archive does not declare a valid CLM-1 version; "
+                    "refusing to install it. No installed files were changed."
+                )
+            if _version_tuple(incoming_version) < _version_tuple(current_version):
+                raise RuntimeError(
+                    f"Refusing to downgrade CLM-1 from {current_version} to {incoming_version}. "
+                    "The GitHub default branch may be behind this installation; "
+                    "no installed files were changed."
+                )
             app_dir = Path(APP_DIR)
             install_files = []
             for name in CORE_FILES:
@@ -290,13 +321,9 @@ def install_update() -> int:
                 source = source_root / name
                 if source.is_file():
                     install_files.append((source, app_dir / name))
-            version_match = re.search(
-                r'^APP_VERSION\s*=\s*["\']([^"\']+)["\']',
-                (source_root / "clm").read_text(encoding="utf-8"), re.M)
-            if version_match:
-                version_source = Path(temp) / "VERSION"
-                version_source.write_text(version_match.group(1) + "\n", encoding="utf-8")
-                install_files.append((version_source, app_dir / "VERSION"))
+            version_source = Path(temp) / "VERSION"
+            version_source.write_text(incoming_version + "\n", encoding="utf-8")
+            install_files.append((version_source, app_dir / "VERSION"))
             _replace_files_transactionally(install_files)
         try:
             (CONFIG_DIR / "update-check.json").unlink()
