@@ -70,7 +70,7 @@ class UpdateArchiveTests(unittest.TestCase):
             self.assertEqual(result, 1)
             copy_file.assert_not_called()
             self.assertFalse(app_dir.exists())
-            self.assertIn("no installed files were changed", output.getvalue())
+            self.assertIn("No installed files were changed", output.getvalue())
 
     def test_refuses_to_downgrade_a_newer_installed_cli(self):
         """Leave a newer installation untouched when the default branch lags behind."""
@@ -111,7 +111,7 @@ class UpdateArchiveTests(unittest.TestCase):
             )
             self.assertFalse(app_dir.exists())
             self.assertIn("Refusing to downgrade CLM-1 from 1.15.2 to 1.15.1", output.getvalue())
-            self.assertIn("No installed files were changed", output.getvalue())
+            self.assertIn("no installed files were changed", output.getvalue())
 
     @staticmethod
     def fake_member(filename, file_size=0, mode=0):
