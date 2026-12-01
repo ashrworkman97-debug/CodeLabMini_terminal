@@ -70,7 +70,7 @@ class UpdateArchiveTests(unittest.TestCase):
             self.assertEqual(result, 1)
             copy_file.assert_not_called()
             self.assertFalse(app_dir.exists())
-            self.assertIn("No installed files were changed", output.getvalue())
+            self.assertIn("no installed files were changed", output.getvalue())
 
     def test_refuses_to_downgrade_a_newer_installed_cli(self):
         """Leave a newer installation untouched when the default branch lags behind."""
