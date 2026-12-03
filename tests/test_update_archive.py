@@ -17,6 +17,16 @@ import clm_update
 class UpdateArchiveTests(unittest.TestCase):
     """Ensure incomplete downloads cannot partially replace a working install."""
 
+    def test_version_comparison_ignores_trailing_zero_components(self):
+        """Equivalent dotted versions must not trigger false updates or downgrades."""
+        self.assertEqual(clm_update._version_tuple("1.15"), clm_update._version_tuple("1.15.0"))
+        self.assertEqual(clm_update._version_tuple("1.15.0.0"), clm_update._version_tuple("1.15"))
+        self.assertFalse(clm_update._version_tuple("1.15.0") > clm_update._version_tuple("1.15"))
+
+    def test_version_comparison_keeps_significant_components(self):
+        """A nonzero additional component remains newer than its shorter prefix."""
+        self.assertGreater(clm_update._version_tuple("1.15.1"), clm_update._version_tuple("1.15"))
+
     @staticmethod
     def make_archive(files):
         """Build a small codeload-style archive in memory."""
