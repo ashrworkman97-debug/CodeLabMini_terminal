@@ -45,9 +45,14 @@ def _latest_version(timeout: float = 2.0) -> str | None:
 def _version_tuple(value: str) -> tuple[int, ...]:
     """Convert a dotted numeric version into a tuple suitable for comparison."""
     try:
-        return tuple(int(part) for part in value.split("."))
+        parts = [int(part) for part in value.split(".")]
     except ValueError:
         return (0,)
+    # Treat omitted trailing zero components as equivalent: 1.15, 1.15.0,
+    # and 1.15.0.0 describe the same numeric release.
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
 
 
 def _read_cli_version(cli_path: Path) -> str | None:
