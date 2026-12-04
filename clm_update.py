@@ -44,10 +44,9 @@ def _latest_version(timeout: float = 2.0) -> str | None:
 
 def _version_tuple(value: str) -> tuple[int, ...]:
     """Convert a dotted numeric version into a tuple suitable for comparison."""
-    try:
-        parts = [int(part) for part in value.split(".")]
-    except ValueError:
+    if not re.fullmatch(r"\\d+(?:\\.\\d+)*", value):
         return (0,)
+    parts = [int(part) for part in value.split(".")]
     # Treat omitted trailing zero components as equivalent: 1.15, 1.15.0,
     # and 1.15.0.0 describe the same numeric release.
     while len(parts) > 1 and parts[-1] == 0:
