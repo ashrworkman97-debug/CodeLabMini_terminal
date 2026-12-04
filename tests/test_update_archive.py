@@ -27,6 +27,12 @@ class UpdateArchiveTests(unittest.TestCase):
         """A nonzero additional component remains newer than its shorter prefix."""
         self.assertGreater(clm_update._version_tuple("1.15.1"), clm_update._version_tuple("1.15"))
 
+    def test_version_comparison_rejects_malformed_components(self):
+        """Malformed dotted strings must not become valid numeric versions."""
+        for value in ("1..2", "1.-2", "1.+2", ".1", "1."):
+            with self.subTest(value=value):
+                self.assertEqual(clm_update._version_tuple(value), (0,))
+
     @staticmethod
     def make_archive(files):
         """Build a small codeload-style archive in memory."""
