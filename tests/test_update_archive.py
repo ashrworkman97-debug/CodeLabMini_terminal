@@ -19,6 +19,8 @@ class UpdateArchiveTests(unittest.TestCase):
 
     def test_version_comparison_ignores_trailing_zero_components(self):
         """Equivalent dotted versions must not trigger false updates or downgrades."""
+        self.assertEqual(clm_update._version_tuple("1.15.2"), (1, 15, 2))
+        self.assertEqual(clm_update._version_tuple("2.0.1"), (2, 0, 1))
         self.assertEqual(clm_update._version_tuple("1.15"), clm_update._version_tuple("1.15.0"))
         self.assertEqual(clm_update._version_tuple("1.15.0.0"), clm_update._version_tuple("1.15"))
         self.assertFalse(clm_update._version_tuple("1.15.0") > clm_update._version_tuple("1.15"))
