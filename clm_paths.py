@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Mapping, Optional
 
 
@@ -12,7 +12,7 @@ def _xdg_directory(name: str, fallback: Path, env: Mapping[str, str]) -> Path:
     value = env.get(name, "")
     if value:
         candidate = Path(value)
-        if candidate.is_absolute():
+        if PurePosixPath(value).is_absolute():
             return candidate
     return fallback
 
