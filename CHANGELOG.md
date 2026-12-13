@@ -2,6 +2,14 @@
 
 Notable changes to CLM-1 are documented here.
 
+## 1.16.0 — Linux XDG Directory Support
+
+- Honor absolute `XDG_DATA_HOME` and `XDG_CONFIG_HOME` overrides for Linux application data and user configuration, while retaining the existing `~/.local/share/clm-1` and `~/.config/clm-1` defaults.
+- Ignore relative XDG overrides as required by the XDG Base Directory Specification.
+- Keep macOS Application Support and Windows AppData paths unchanged.
+- Added regression tests for XDG overrides, invalid relative values, and cross-platform path isolation.
+- Updated the CLI, Linux/macOS/Windows installer labels, and command-reference banner to 1.16.0.
+
 ## 1.15.2 — Self-Update Downgrade Protection
 
 - Refuse update archives whose CLI version is older than the installed version, preventing a lagging GitHub default branch from silently downgrading a newer installation.
