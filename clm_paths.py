@@ -11,7 +11,7 @@ def _xdg_directory(name: str, fallback: Path, env: Mapping[str, str]) -> Path:
     """Return an absolute XDG directory override or the legacy fallback."""
     value = env.get(name, "")
     if value:
-        candidate = Path(value).expanduser()
+        candidate = Path(value)
         if candidate.is_absolute():
             return candidate
     return fallback
