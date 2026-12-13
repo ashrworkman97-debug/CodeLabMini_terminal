@@ -55,6 +55,8 @@ sudo apt install python3 python3-serial
 
 On other Linux distributions, install the `pyserial` dependency using the distribution's package manager or a Python virtual environment.
 
+On Linux, CLM-1 follows the XDG Base Directory Specification: application data uses `XDG_DATA_HOME` (default `~/.local/share`) and user configuration uses `XDG_CONFIG_HOME` (default `~/.config`). Overrides must be absolute paths. Existing installations keep their current default directories when these variables are unset or invalid. macOS and Windows continue using their existing platform-specific locations.
+
 ## Hardware map
 
 The included firmware targets the ATmega328P-compatible Code Lab Mini and uses ordinary Arduino functions. It does **not** require the proprietary `LetsStartCoding.h` library.
