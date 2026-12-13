@@ -22,6 +22,11 @@ class PlatformPathTests(unittest.TestCase):
         self.assertEqual(get_app_dir(self.home, "linux", env), self.home / ".local/share/clm-1")
         self.assertEqual(get_config_dir(self.home, "linux", env), self.home / ".config/clm-1")
 
+    def test_linux_ignores_tilde_xdg_values_that_are_not_absolute(self):
+        env = {"XDG_DATA_HOME": "~/data", "XDG_CONFIG_HOME": "~/config"}
+        self.assertEqual(get_app_dir(self.home, "linux", env), self.home / ".local/share/clm-1")
+        self.assertEqual(get_config_dir(self.home, "linux", env), self.home / ".config/clm-1")
+
     def test_macos_uses_application_support(self):
         env = {"XDG_DATA_HOME": "/xdg/data", "XDG_CONFIG_HOME": "/xdg/config"}
         self.assertEqual(get_app_dir(self.home, "darwin", env), self.home / "Library/Application Support/CLM-1")
