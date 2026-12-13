@@ -9,8 +9,8 @@ class PlatformPathTests(unittest.TestCase):
         self.home = Path("/home/tester")
 
     def test_linux_paths_preserve_existing_layout(self):
-        self.assertEqual(get_app_dir(self.home, "linux"), self.home / ".local/share/clm-1")
-        self.assertEqual(get_config_dir(self.home, "linux"), self.home / ".config/clm-1")
+        self.assertEqual(get_app_dir(self.home, "linux", {}), self.home / ".local/share/clm-1")
+        self.assertEqual(get_config_dir(self.home, "linux", {}), self.home / ".config/clm-1")
 
     def test_linux_honors_absolute_xdg_directory_overrides(self):
         env = {"XDG_DATA_HOME": "/mnt/user-data", "XDG_CONFIG_HOME": "/mnt/user-config"}
